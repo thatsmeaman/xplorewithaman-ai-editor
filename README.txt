@@ -1,0 +1,1 @@
+This is a first-pass editorial package for the supplied 60.8-second presenter recording. SRT timings are approximate and must be aligned to the actual spoken audio before publishing. See EDIT_BRIEF.md for scene plan, stock searches, factual safeguards and export settings.
