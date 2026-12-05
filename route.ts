@@ -1,23 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase";
-
-const Body = z.object({
-  title: z.string().min(2).max(180),
-  script: z.string().min(50).max(30000),
-  targetDuration: z.number().int().min(15).max(180).default(60),
-});
-
-export async function POST(req: NextRequest) {
-  // TODO production: derive user ID from verified Supabase Auth session; do not accept owner_id from client.
-  const parsed = Body.safeParse(await req.json());
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  const { data, error } = await supabaseAdmin.from("projects").insert({
-    title: parsed.data.title,
-    script: parsed.data.script,
-    target_duration_seconds: parsed.data.targetDuration,
-    status: "draft",
-  }).select().single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ project: data }, { status: 201 });
+const Body = z.object({ decision: z.enum(["approved", "revision_requested"]), notes: z.string().max(4000).optional() });
+export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  const body = Body.safeParse(await req.json());
+  if (!body.success) return NextResponse.json({ error: body.error.flatten() }, { status: 400 });
+  const { data: render } = await supabaseAdmin.from("renders").select("id").eq("project_id", id).eq("render_type", "review").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!render) return NextResponse.json({ error: "No review render exists" }, { status: 409 });
+  await supabaseAdmin.from("approvals").insert({ project_id: id, render_id: render.id, decision: body.data.decision, notes: body.data.notes || null });
+  const nextStatus = body.data.decision === "approved" ? "approved" : "revision_requested";
+  await supabaseAdmin.from("projects").update({ status: nextStatus }).eq("id", id);
+  return NextResponse.json({ status: nextStatus });
 }
