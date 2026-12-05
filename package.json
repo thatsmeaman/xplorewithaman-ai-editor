@@ -1,29 +1,19 @@
 {
-  "name": "xplorewithaman-ai-editor",
+  "name": "xwa-remotion",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "render": "remotion render src/index.ts Documentary out/review.mp4"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.800.0",
-    "@aws-sdk/s3-request-presigner": "^3.800.0",
-    "@supabase/supabase-js": "^2.49.0",
-    "bullmq": "^5.45.0",
-    "ioredis": "^5.4.2",
-    "next": "^15.2.0",
-    "openai": "^4.85.0",
+    "@remotion/cli": "^4.0.300",
+    "@remotion/renderer": "^4.0.300",
+    "remotion": "^4.0.300",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zod": "^3.24.2"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
     "typescript": "^5.8.2"
   }
 }
